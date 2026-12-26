@@ -180,6 +180,8 @@ button, a { color: inherit; }
 .device-setting { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .device-setting span { color: #aeb8bf; font-family: var(--mono); font-size: 8px; letter-spacing: .06em; }
 .device-setting strong { color: #f0dfb8; font-family: var(--mono); font-size: 15px; font-weight: 500; }
+.device-target { color: #92ae9d !important; }
+.device-range { color: #7f8a95 !important; font-size: 7px !important; }
 .device-actions { display: grid; grid-template-columns: 32px 1fr 32px; gap: 6px; }
 .device-actions button {
   min-width: 0;
@@ -204,6 +206,98 @@ button, a { color: inherit; }
 .device-feedback { min-height: 10px; color: #c6b27f !important; }
 .device-feedback-active { border-left-color: #e6c27f; }
 .device-feedback-active .device-feedback { color: #f0d7a1 !important; }
+
+.alignment-panel {
+  position: absolute;
+  z-index: 1;
+  top: 105px;
+  right: 42px;
+  width: min(270px, 44%);
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(184, 199, 208, .18);
+  border-top-color: rgba(211, 183, 127, .55);
+  background: rgba(8, 14, 23, .79);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .2);
+  pointer-events: none;
+}
+.alignment-panel.is-complete { border-color: rgba(151, 210, 178, .62); }
+.alignment-heading, .alignment-row-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.alignment-heading > span:last-child {
+  color: #99a5af;
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: .08em;
+}
+.alignment-row { display: grid; gap: 5px; }
+.alignment-row-heading span, .alignment-row-heading strong, .alignment-values {
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: .06em;
+}
+.alignment-row-heading span { color: #aeb8bf; }
+.alignment-row-heading strong { color: #c9ad72; font-weight: 400; }
+.alignment-row-heading strong.is-aligned { color: #a8d7ba; }
+.alignment-row-heading strong.is-aligning { color: #e5c27b; }
+.alignment-track { height: 3px; overflow: hidden; background: rgba(213, 221, 218, .13); }
+.alignment-track > span {
+  width: 0;
+  height: 100%;
+  display: block;
+  background: linear-gradient(90deg, #9d7c4c, #e0bd79);
+  transition: width .18s ease-out, background .18s ease-out;
+}
+.alignment-track > span.is-aligned { background: linear-gradient(90deg, #608c70, #a8d7ba); }
+.alignment-values { color: #84919e; line-height: 1.45; }
+.alignment-banner {
+  position: absolute;
+  z-index: 2;
+  top: 52%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 17px;
+  border: 1px solid rgba(165, 213, 184, .65);
+  background: rgba(9, 20, 20, .92);
+  box-shadow: 0 0 34px rgba(130, 205, 159, .25);
+  color: #d3ebd9;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: alignment-arrival .35s ease-out;
+}
+.alignment-banner[hidden] { display: none; }
+.alignment-banner-mark {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #a8d7ba;
+  box-shadow: 0 0 13px rgba(168, 215, 186, .9);
+}
+.alignment-banner.is-released {
+  border-color: rgba(222, 170, 116, .65);
+  background: rgba(25, 16, 12, .92);
+  color: #ecd0a8;
+  box-shadow: 0 0 30px rgba(211, 158, 99, .2);
+}
+.alignment-banner.is-released .alignment-banner-mark {
+  background: #d8a66e;
+  box-shadow: 0 0 12px rgba(216, 166, 110, .8);
+}
+@keyframes alignment-arrival {
+  from { opacity: 0; transform: translate(-50%, -43%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
 
 .scan-flash {
   position: absolute;
@@ -260,6 +354,10 @@ kbd {
   .scene-heading { top: 27px; left: 21px; }
   .scene-heading h1 { font-size: clamp(27px, 8vw, 38px); }
   .scene-coordinate { top: 29px; right: 20px; font-size: 7px; }
+  .alignment-panel { top: 148px; right: 20px; width: min(270px, calc(100% - 40px)); padding: 10px 12px; }
+  .alignment-row-heading span, .alignment-row-heading strong, .alignment-values { font-size: 6px; }
+  .alignment-heading > span:last-child { font-size: 6px; }
+  .alignment-banner { max-width: calc(100% - 40px); font-size: 8px; white-space: nowrap; }
   .scene-status { right: 20px; bottom: 23px; font-size: 7px; }
   .crosshair-readout { left: 20px; bottom: 21px; }
   .scene-caption { bottom: 23px; font-size: 7px; }

@@ -1,11 +1,17 @@
-import { SCENE_OBJECTS } from "./sceneObjects.js";
+import { ALIGNMENT_PAIRS, SCENE_OBJECTS } from "./sceneObjects.js";
 
 const DEVICES = SCENE_OBJECTS.filter(({ device }) => device);
 
 export function createInitialState() {
   const devices = {};
   for (const { id, device } of DEVICES) {
-    devices[id] = { active: false, value: device.initial };
+    devices[id] = {
+      active: false,
+      value: device.initial,
+      min: device.min,
+      max: device.max,
+      step: device.step,
+    };
   }
 
   return {
@@ -17,6 +23,8 @@ export function createInitialState() {
     selectedObject: null,
     devices,
     deviceFeedback: null,
+    alignmentComplete: false,
+    alignmentNotice: null,
   };
 }
 
@@ -28,10 +36,35 @@ export function updateState(state, deltaSeconds) {
     state.deviceFeedback.remaining -= deltaSeconds;
     if (state.deviceFeedback.remaining <= 0) state.deviceFeedback = null;
   }
+  if (state.alignmentNotice) {
+    state.alignmentNotice.remaining -= deltaSeconds;
+    if (state.alignmentNotice.remaining <= 0) state.alignmentNotice = null;
+  }
 }
 
 function showDeviceFeedback(state, objectId, message) {
   state.deviceFeedback = { objectId, message, remaining: 1.1 };
+}
+
+function showAlignmentNotice(state, message, success) {
+  state.alignmentNotice = { message, success, remaining: 4 };
+}
+
+function refreshAlignmentState(state) {
+  const core = state.devices["hypsometer-core"];
+  const coreDefinition = SCENE_OBJECTS.find(({ id }) => id === "hypsometer-core").device;
+  const aligned = core.active &&
+    Math.abs(core.value - coreDefinition.target) <= 0.5 &&
+    ALIGNMENT_PAIRS.every((pair) => getPairAlignment(state, pair).aligned);
+
+  if (aligned !== state.alignmentComplete) {
+    state.alignmentComplete = aligned;
+    showAlignmentNotice(
+      state,
+      aligned ? "REFERENCE LOCK ACHIEVED" : "ALIGNMENT LOCK RELEASED",
+      aligned,
+    );
+  }
 }
 
 export function selectSceneObject(state, object) {
@@ -43,6 +76,31 @@ export function selectSceneObject(state, object) {
 
 export function getSelectedObject(state) {
   return SCENE_OBJECTS.find(({ id }) => id === state.selectedObject) ?? null;
+}
+
+export function getPairAlignment(state, pair) {
+  const firstDevice = state.devices[pair.first];
+  const secondDevice = state.devices[pair.second];
+  const firstValue = firstDevice.value;
+  const secondValue = secondDevice.value;
+  const error = Math.max(
+    Math.abs(firstValue - pair.reference),
+    Math.abs(secondValue - pair.reference),
+  );
+  const online = firstDevice.active && secondDevice.active;
+
+  return {
+    firstValue,
+    secondValue,
+    error,
+    online,
+    progress: online ? Math.max(0, Math.round((1 - error / pair.range) * 100)) : 0,
+    aligned: online && error <= pair.tolerance,
+  };
+}
+
+export function getAlignmentComplete(state) {
+  return state.alignmentComplete;
 }
 
 export function selectNextDevice(state, direction = 1) {
@@ -62,6 +120,7 @@ export function activateSelectedDevice(state) {
   const device = state.devices[object.id];
   device.active = !device.active;
   showDeviceFeedback(state, object.id, device.active ? "DEVICE ACTIVE" : "DEVICE STANDBY");
+  refreshAlignmentState(state);
   return true;
 }
 
@@ -79,6 +138,7 @@ export function adjustSelectedDevice(state, direction) {
 
   device.value = Number(nextValue.toFixed(2));
   showDeviceFeedback(state, object.id, "SETTING ADJUSTED");
+  refreshAlignmentState(state);
   return true;
 }
 

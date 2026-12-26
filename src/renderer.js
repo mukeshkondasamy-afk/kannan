@@ -1,5 +1,5 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "./constants.js";
-import { SCENE_OBJECTS } from "./sceneObjects.js";
+import { ALIGNMENT_PAIRS, SCENE_OBJECTS } from "./sceneObjects.js";
 
 function roundedRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -148,9 +148,44 @@ function drawBackgroundStructures(context) {
   context.fillRect(0, 465, CANVAS_WIDTH, 125);
 }
 
-function drawMeasurementBay(context, x, y, width, height, label) {
+function drawShaftDial(context, x, y, value, reference, active) {
+  const angleFor = (degrees) => -Math.PI / 2 + (degrees / 12) * Math.PI * 0.35;
+  const referenceAngle = angleFor(reference);
+  const settingAngle = angleFor(value);
+
+  context.fillStyle = "#0a1420";
+  context.beginPath();
+  context.arc(x, y, 13, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = active ? "rgba(151, 210, 178, .78)" : "rgba(194, 179, 147, .65)";
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.arc(x, y, 13, 0, Math.PI * 2);
+  context.stroke();
+
+  context.strokeStyle = "#e0bd79";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(x + Math.cos(referenceAngle) * 9, y + Math.sin(referenceAngle) * 9);
+  context.lineTo(x + Math.cos(referenceAngle) * 12, y + Math.sin(referenceAngle) * 12);
+  context.stroke();
+
+  context.strokeStyle = active ? "#a8d7ba" : "#e4d7ba";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(x, y);
+  context.lineTo(x + Math.cos(settingAngle) * 9, y + Math.sin(settingAngle) * 9);
+  context.stroke();
+  context.fillStyle = active ? "#a8d7ba" : "#e4d7ba";
+  context.beginPath();
+  context.arc(x, y, 2, 0, Math.PI * 2);
+  context.fill();
+}
+
+function drawMeasurementBay(context, x, y, width, height, label, device, reference) {
   context.save();
   const depth = width * 0.16;
+  const progress = (device.value - device.min) / (device.max - device.min);
   const frame = context.createLinearGradient(x, y, x + width, y + height);
   frame.addColorStop(0, "#35424c");
   frame.addColorStop(0.5, "#69727a");
@@ -202,13 +237,20 @@ function drawMeasurementBay(context, x, y, width, height, label) {
     context.stroke();
   }
 
-  context.shadowColor = "rgba(241, 199, 121, .8)";
+  context.shadowColor = device.active ? "rgba(151, 210, 178, .8)" : "rgba(241, 199, 121, .8)";
   context.shadowBlur = 12;
-  context.fillStyle = "#e0bd79";
+  context.fillStyle = device.active ? "#a8d7ba" : "#e0bd79";
   context.beginPath();
-  context.arc(x + width * 0.57 + depth * 0.5, y + height * 0.72, 4, 0, Math.PI * 2);
+  context.arc(
+    x + width * 0.57 + depth * 0.5,
+    y + 18 + (1 - progress) * (height - 36),
+    4,
+    0,
+    Math.PI * 2,
+  );
   context.fill();
   context.shadowBlur = 0;
+  drawShaftDial(context, x + width * 0.51 + depth * 0.5, y + 34, device.value, reference, device.active);
 
   const plateWidth = width + 15;
   context.fillStyle = "#111c27";
@@ -225,11 +267,13 @@ function drawMeasurementBay(context, x, y, width, height, label) {
   context.restore();
 }
 
-function drawMeasurementBanks(context) {
-  drawMeasurementBay(context, 315, 405, 86, 204, "S-01");
-  drawMeasurementBay(context, 437, 444, 68, 158, "S-02");
-  drawMeasurementBay(context, 1039, 405, 86, 204, "S-03");
-  drawMeasurementBay(context, 935, 444, 68, 158, "S-04");
+function drawMeasurementBanks(context, state) {
+  const outerReference = ALIGNMENT_PAIRS[0].reference;
+  const innerReference = ALIGNMENT_PAIRS[1].reference;
+  drawMeasurementBay(context, 315, 405, 86, 204, "S-01", state.devices["shaft-01"], outerReference);
+  drawMeasurementBay(context, 437, 444, 68, 158, "S-02", state.devices["shaft-02"], innerReference);
+  drawMeasurementBay(context, 1039, 405, 86, 204, "S-03", state.devices["shaft-03"], outerReference);
+  drawMeasurementBay(context, 935, 444, 68, 158, "S-04", state.devices["shaft-04"], innerReference);
 }
 
 function drawShaft(context, x, side) {
@@ -293,7 +337,7 @@ function drawShaft(context, x, side) {
   context.restore();
 }
 
-function drawWalkway(context) {
+function drawWalkway(context, state) {
   const deck = context.createLinearGradient(0, 527, 0, 900);
   deck.addColorStop(0, "#47505a");
   deck.addColorStop(0.08, "#333d48");
@@ -371,9 +415,11 @@ function drawWalkway(context) {
   context.lineWidth = 2;
   context.beginPath();
   context.moveTo(720, 490);
-  context.lineTo(733, 478);
+  const balance = state.devices["hypsometer-core"].value;
+  const needleAngle = -Math.PI / 2 + ((balance - 50) / 50) * Math.PI * 0.4;
+  context.lineTo(720 + Math.cos(needleAngle) * 18, 490 + Math.sin(needleAngle) * 18);
   context.stroke();
-  context.fillStyle = "#d1b276";
+  context.fillStyle = state.devices["hypsometer-core"].active ? "#a8d7ba" : "#d1b276";
   context.beginPath();
   context.arc(720, 490, 3, 0, Math.PI * 2);
   context.fill();
@@ -612,8 +658,8 @@ export function createRenderer(canvas) {
 
     drawDome(context);
     drawBackgroundStructures(context);
-    drawMeasurementBanks(context);
-    drawWalkway(context);
+    drawMeasurementBanks(context, state);
+    drawWalkway(context, state);
     drawLiftPlatform(context, 478, 685, "LIFT A");
     drawLiftPlatform(context, 962, 685, "LIFT B");
     drawBalcony(context);

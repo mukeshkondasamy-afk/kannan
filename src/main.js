@@ -19,6 +19,17 @@ const elements = {
   deviceAdjustDown: document.querySelector("#device-adjust-down"),
   deviceAdjustUp: document.querySelector("#device-adjust-up"),
   deviceFeedback: document.querySelector("#device-feedback"),
+  deviceTarget: document.querySelector("#device-target"),
+  deviceRange: document.querySelector("#device-range"),
+  alignmentPanel: document.querySelector("#alignment-panel"),
+  outerAlignmentStatus: document.querySelector("#outer-alignment-status"),
+  outerAlignmentBar: document.querySelector("#outer-alignment-bar"),
+  outerAlignmentValues: document.querySelector("#outer-alignment-values"),
+  innerAlignmentStatus: document.querySelector("#inner-alignment-status"),
+  innerAlignmentBar: document.querySelector("#inner-alignment-bar"),
+  innerAlignmentValues: document.querySelector("#inner-alignment-values"),
+  alignmentBanner: document.querySelector("#alignment-banner"),
+  alignmentBannerText: document.querySelector("#alignment-banner-text"),
 };
 
 if (Object.values(elements).some((element) => !element)) {

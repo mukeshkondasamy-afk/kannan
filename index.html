@@ -35,6 +35,32 @@
           <span>LOCAL TIME</span>
           <strong id="clock-readout">00:00</strong>
         </div>
+        <section class="alignment-panel" id="alignment-panel" aria-label="Vertical shaft alignment status">
+          <div class="alignment-heading">
+            <span class="eyebrow">REFERENCE LOCK</span>
+            <span>UMBRA / PENUMBRA</span>
+          </div>
+          <div class="alignment-row">
+            <div class="alignment-row-heading">
+              <span>OUTER AXIS · S-01 / S-03</span>
+              <strong id="outer-alignment-status">OFFLINE</strong>
+            </div>
+            <div class="alignment-track"><span id="outer-alignment-bar"></span></div>
+            <span class="alignment-values" id="outer-alignment-values"></span>
+          </div>
+          <div class="alignment-row">
+            <div class="alignment-row-heading">
+              <span>INNER AXIS · S-02 / S-04</span>
+              <strong id="inner-alignment-status">OFFLINE</strong>
+            </div>
+            <div class="alignment-track"><span id="inner-alignment-bar"></span></div>
+            <span class="alignment-values" id="inner-alignment-values"></span>
+          </div>
+        </section>
+        <div class="alignment-banner" id="alignment-banner" role="status" aria-live="polite" hidden>
+          <span class="alignment-banner-mark" aria-hidden="true"></span>
+          <span id="alignment-banner-text"></span>
+        </div>
         <div class="scene-status" id="game-status" aria-live="polite">SYSTEMS NOMINAL</div>
         <div class="crosshair-readout" aria-hidden="true">
           <span>RETICLE</span>
@@ -53,6 +79,8 @@
               <span id="device-parameter"></span>
               <strong id="device-value"></strong>
             </div>
+            <span class="device-target" id="device-target"></span>
+            <span class="device-range" id="device-range"></span>
             <div class="device-actions">
               <button id="device-adjust-down" type="button" aria-label="Decrease instrument setting">−</button>
               <button id="device-activate" type="button" aria-pressed="false">ACTIVATE</button>

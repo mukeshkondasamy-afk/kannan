@@ -1,6 +1,12 @@
 import { createInput } from "./input.js";
 import { createRenderer } from "./renderer.js";
-import { createInitialState, getSelectedObject, updateState } from "./state.js";
+import {
+  createInitialState,
+  getPairAlignment,
+  getSelectedObject,
+  updateState,
+} from "./state.js";
+import { ALIGNMENT_PAIRS } from "./sceneObjects.js";
 
 function formatClock(seconds) {
   const totalSeconds = Math.floor(seconds);
@@ -12,6 +18,36 @@ function formatClock(seconds) {
 function formatLatitude(y) {
   const latitude = 50 + (0.5 - y) * 24;
   return `${latitude.toFixed(1)}° N`;
+}
+
+function formatDegrees(value) {
+  return `${value >= 0 ? "+" : ""}${value.toFixed(1)}°`;
+}
+
+function formatDeviceValue(value, object) {
+  const precision = object.device.step < 1 ? 1 : 0;
+  const sign = object.device.unit === "°" && value > 0 ? "+" : "";
+  return `${sign}${value.toFixed(precision)}${object.device.unit}`;
+}
+
+function updateAlignmentRow(state, pair, elements) {
+  const alignment = getPairAlignment(state, pair);
+  const status = alignment.aligned
+    ? "LOCKED 100%"
+    : `${alignment.online ? "ALIGNING" : "OFFLINE"} ${alignment.progress}%`;
+  const statusClass = alignment.aligned ? "is-aligned" : alignment.online ? "is-aligning" : "";
+  const firstNumber = pair.first.slice(-2);
+  const secondNumber = pair.second.slice(-2);
+
+  elements.status.textContent = status;
+  elements.status.className = statusClass;
+  elements.bar.style.width = `${alignment.progress}%`;
+  elements.bar.classList.toggle("is-aligned", alignment.aligned);
+  elements.values.textContent =
+    `S-${firstNumber} ${formatDegrees(alignment.firstValue)} / ` +
+    `S-${secondNumber} ${formatDegrees(alignment.secondValue)} · REF ${formatDegrees(pair.reference)}`;
+
+  return alignment.aligned;
 }
 
 export function createGame(elements) {
@@ -30,6 +66,7 @@ export function createGame(elements) {
   let animationFrame = 0;
   let running = false;
   let scanWasActive = false;
+  let lastAlignmentNotice = "";
 
   function frame(timestamp) {
     if (!running) return;
@@ -53,10 +90,17 @@ export function createGame(elements) {
       elements.objectDetail.textContent = selectedObject.detail;
     }
     if (selectedDevice) {
-      const precision = selectedObject.device.step < 1 ? 1 : 0;
+      const pair = ALIGNMENT_PAIRS.find(({ first, second }) =>
+        first === selectedObject.id || second === selectedObject.id
+      );
+      const target = selectedObject.device.target ?? pair?.reference;
       elements.deviceParameter.textContent = selectedObject.device.parameter;
-      elements.deviceValue.textContent =
-        `${selectedDevice.value.toFixed(precision)}${selectedObject.device.unit}`;
+      elements.deviceValue.textContent = formatDeviceValue(selectedDevice.value, selectedObject);
+      elements.deviceTarget.textContent = target === undefined
+        ? ""
+        : `REFERENCE ${formatDeviceValue(target, selectedObject)}`;
+      elements.deviceRange.textContent =
+        `LIMITS ${formatDeviceValue(selectedDevice.min, selectedObject)} TO ${formatDeviceValue(selectedDevice.max, selectedObject)}`;
       elements.deviceActivate.textContent = selectedDevice.active ? "DEACTIVATE" : "ACTIVATE";
       elements.deviceActivate.setAttribute("aria-pressed", String(selectedDevice.active));
       elements.deviceActivate.disabled = state.paused;
@@ -75,11 +119,35 @@ export function createGame(elements) {
     } else {
       elements.objectReadout.classList.remove("device-feedback-active");
     }
+    updateAlignmentRow(state, ALIGNMENT_PAIRS[0], {
+      status: elements.outerAlignmentStatus,
+      bar: elements.outerAlignmentBar,
+      values: elements.outerAlignmentValues,
+    });
+    updateAlignmentRow(state, ALIGNMENT_PAIRS[1], {
+      status: elements.innerAlignmentStatus,
+      bar: elements.innerAlignmentBar,
+      values: elements.innerAlignmentValues,
+    });
+    elements.alignmentPanel.classList.toggle("is-complete", state.alignmentComplete);
+    elements.alignmentBanner.hidden = !state.alignmentNotice;
+    if (state.alignmentNotice) {
+      if (lastAlignmentNotice !== state.alignmentNotice.message) {
+        elements.alignmentBannerText.textContent = state.alignmentNotice.message;
+        lastAlignmentNotice = state.alignmentNotice.message;
+      }
+      elements.alignmentBanner.classList.toggle("is-released", !state.alignmentNotice.success);
+    } else {
+      lastAlignmentNotice = "";
+      elements.alignmentBanner.classList.remove("is-released");
+    }
     elements.status.textContent = state.paused
       ? "OBSERVATION PAUSED"
       : state.scanPulse > 0
         ? "READING..."
-        : "SYSTEMS NOMINAL";
+        : state.alignmentComplete
+          ? "ALIGNMENT LOCKED"
+          : "SYSTEMS NOMINAL";
 
     if (state.scanPulse > 0 && !scanWasActive) {
       elements.scanFlash.classList.remove("active");
