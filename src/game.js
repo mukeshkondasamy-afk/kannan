@@ -6,7 +6,7 @@ import {
   getSelectedObject,
   updateState,
 } from "./state.js";
-import { ALIGNMENT_PAIRS } from "./sceneObjects.js";
+import { ALIGNMENT_PAIRS, ELEVATION_STEPS, SCENE_OBJECTS } from "./sceneObjects.js";
 
 function formatClock(seconds) {
   const totalSeconds = Math.floor(seconds);
@@ -28,6 +28,37 @@ function formatDeviceValue(value, object) {
   const precision = object.device.step < 1 ? 1 : 0;
   const sign = object.device.unit === "°" && value > 0 ? "+" : "";
   return `${sign}${value.toFixed(precision)}${object.device.unit}`;
+}
+
+function formatElevation(value) {
+  return `${value >= 0 ? "+" : ""}${value.toFixed(1)} m`;
+}
+
+function createElevationStepElements(list) {
+  const elements = new Map();
+  for (const [index, step] of ELEVATION_STEPS.entries()) {
+    const from = SCENE_OBJECTS.find(({ id }) => id === step.from);
+    const to = SCENE_OBJECTS.find(({ id }) => id === step.to);
+    const item = document.createElement("li");
+    const number = document.createElement("span");
+    const description = document.createElement("span");
+    const title = document.createElement("strong");
+    const route = document.createElement("small");
+    const result = document.createElement("span");
+
+    number.className = "step-number";
+    number.textContent = (index + 1).toString().padStart(2, "0");
+    description.className = "step-description";
+    title.textContent = step.title;
+    route.textContent = `S-${step.from.slice(-2)} ${from.name.replace("Measurement ", "")} → S-${step.to.slice(-2)} ${to.name.replace("Measurement ", "")}`;
+    result.className = "step-result";
+
+    description.append(title, route);
+    item.append(number, description, result);
+    list.append(item);
+    elements.set(step.id, { item, result });
+  }
+  return elements;
 }
 
 function updateAlignmentRow(state, pair, elements) {
@@ -53,6 +84,7 @@ function updateAlignmentRow(state, pair, elements) {
 export function createGame(elements) {
   const state = createInitialState();
   const renderer = createRenderer(elements.canvas);
+  const elevationStepElements = createElevationStepElements(elements.elevationStepList);
   const input = createInput(elements.canvas, state, (paused) => {
     elements.pauseCover.hidden = !paused;
     elements.observationState.textContent = paused ? "OBSERVATION PAUSED" : "OBSERVATION ACTIVE";
@@ -141,10 +173,59 @@ export function createGame(elements) {
       lastAlignmentNotice = "";
       elements.alignmentBanner.classList.remove("is-released");
     }
+    const completedById = new Map(
+      state.completedElevationSteps.map((step) => [step.id, step]),
+    );
+    elements.elevationProgress.textContent =
+      `${state.completedElevationSteps.length} / ${ELEVATION_STEPS.length} COMPLETE`;
+    elements.elevationProgressBar.style.width =
+      `${(state.completedElevationSteps.length / ELEVATION_STEPS.length) * 100}%`;
+    elements.elevationProgressBar.classList.toggle(
+      "is-complete",
+      state.completedElevationSteps.length === ELEVATION_STEPS.length,
+    );
+    const currentStep = ELEVATION_STEPS[state.currentElevationStep];
+    elements.currentStepTitle.textContent = currentStep?.title ?? "SURVEY COMPLETE";
+    elements.currentStepRoute.textContent = currentStep
+      ? `S-${currentStep.from.slice(-2)} → S-${currentStep.to.slice(-2)}`
+      : `${state.completedElevationSteps.length} / ${ELEVATION_STEPS.length} RECORDED`;
+
+    for (const [index, step] of ELEVATION_STEPS.entries()) {
+      const stepElements = elevationStepElements.get(step.id);
+      const completed = completedById.get(step.id);
+      const isCurrent = !completed && step.id === currentStep?.id;
+      stepElements.item.classList.toggle("is-complete", Boolean(completed));
+      stepElements.item.classList.toggle("is-current", isCurrent);
+      stepElements.result.textContent = completed
+        ? formatElevation(completed.difference)
+        : isCurrent
+          ? state.alignmentComplete ? "READY" : "LOCK REQUIRED"
+          : `STEP ${index + 1}`;
+    }
+
+    const measurementMessage = state.measurementFeedback?.message ??
+      (state.completedElevationSteps.length === ELEVATION_STEPS.length
+        ? "SURVEY COMPLETE · ALL ELEVATION STEPS RECORDED"
+        : state.alignmentComplete
+          ? "REFERENCE LOCK VERIFIED · PRESS SPACE TO MEASURE"
+          : "ALIGNMENT REQUIRED TO MEASURE");
+    if (elements.measurementFeedback.textContent !== measurementMessage) {
+      elements.measurementFeedback.textContent = measurementMessage;
+    }
+    elements.measurementFeedback.classList.toggle(
+      "is-success",
+      Boolean(state.measurementFeedback?.success || state.alignmentComplete),
+    );
+    elements.measurementFeedback.classList.toggle(
+      "is-blocked",
+      Boolean(state.measurementFeedback && !state.measurementFeedback.success),
+    );
     elements.status.textContent = state.paused
       ? "OBSERVATION PAUSED"
+      : state.measurementFeedback && !state.measurementFeedback.success
+        ? "ALIGNMENT REQUIRED"
       : state.scanPulse > 0
-        ? "READING..."
+        ? "MEASURING ELEVATION..."
         : state.alignmentComplete
           ? "ALIGNMENT LOCKED"
           : "SYSTEMS NOMINAL";

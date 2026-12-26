@@ -30,6 +30,12 @@ const elements = {
   innerAlignmentValues: document.querySelector("#inner-alignment-values"),
   alignmentBanner: document.querySelector("#alignment-banner"),
   alignmentBannerText: document.querySelector("#alignment-banner-text"),
+  elevationProgress: document.querySelector("#elevation-progress"),
+  currentStepTitle: document.querySelector("#current-step-title"),
+  currentStepRoute: document.querySelector("#current-step-route"),
+  elevationProgressBar: document.querySelector("#elevation-progress-bar"),
+  elevationStepList: document.querySelector("#elevation-step-list"),
+  measurementFeedback: document.querySelector("#measurement-feedback"),
 };
 
 if (Object.values(elements).some((element) => !element)) {

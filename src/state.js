@@ -1,4 +1,4 @@
-import { ALIGNMENT_PAIRS, SCENE_OBJECTS } from "./sceneObjects.js";
+import { ALIGNMENT_PAIRS, ELEVATION_STEPS, SCENE_OBJECTS } from "./sceneObjects.js";
 
 const DEVICES = SCENE_OBJECTS.filter(({ device }) => device);
 
@@ -19,12 +19,14 @@ export function createInitialState() {
     paused: false,
     reticle: { x: 0.5, y: 0.58 },
     scanPulse: 0,
-    lastReading: null,
     selectedObject: null,
     devices,
     deviceFeedback: null,
     alignmentComplete: false,
     alignmentNotice: null,
+    currentElevationStep: 0,
+    completedElevationSteps: [],
+    measurementFeedback: null,
   };
 }
 
@@ -39,6 +41,10 @@ export function updateState(state, deltaSeconds) {
   if (state.alignmentNotice) {
     state.alignmentNotice.remaining -= deltaSeconds;
     if (state.alignmentNotice.remaining <= 0) state.alignmentNotice = null;
+  }
+  if (state.measurementFeedback) {
+    state.measurementFeedback.remaining -= deltaSeconds;
+    if (state.measurementFeedback.remaining <= 0) state.measurementFeedback = null;
   }
 }
 
@@ -142,6 +148,46 @@ export function adjustSelectedDevice(state, direction) {
   return true;
 }
 
+function showMeasurementFeedback(state, message, success) {
+  state.measurementFeedback = { message, success, remaining: 2.5 };
+}
+
+export function measureElevationStep(state) {
+  if (!state.alignmentComplete) {
+    showMeasurementFeedback(state, "ALIGNMENT REQUIRED · MEASUREMENT BLOCKED", false);
+    return false;
+  }
+
+  const step = ELEVATION_STEPS[state.currentElevationStep];
+  if (!step) {
+    showMeasurementFeedback(state, "SURVEY COMPLETE · ALL ELEVATION STEPS RECORDED", true);
+    return false;
+  }
+
+  const from = SCENE_OBJECTS.find(({ id }) => id === step.from);
+  const to = SCENE_OBJECTS.find(({ id }) => id === step.to);
+  if (from?.elevationMeters === undefined || to?.elevationMeters === undefined) {
+    throw new Error(`Elevation step "${step.id}" references an undefined datum.`);
+  }
+
+  const difference = Number((to.elevationMeters - from.elevationMeters).toFixed(2));
+  state.completedElevationSteps.push({
+    id: step.id,
+    from: step.from,
+    to: step.to,
+    difference,
+    recordedAt: state.elapsed,
+  });
+  state.currentElevationStep += 1;
+  state.scanPulse = 0.75;
+  showMeasurementFeedback(
+    state,
+    `STEP ${state.completedElevationSteps.length.toString().padStart(2, "0")} RECORDED · Δ ${difference >= 0 ? "+" : ""}${difference.toFixed(1)} M`,
+    true,
+  );
+  return true;
+}
+
 export function moveReticle(state, dx, dy) {
   state.reticle.x = Math.min(0.94, Math.max(0.06, state.reticle.x + dx));
   state.reticle.y = Math.min(0.88, Math.max(0.22, state.reticle.y + dy));
@@ -152,10 +198,3 @@ export function placeReticle(state, x, y) {
   state.reticle.y = Math.min(0.88, Math.max(0.22, y));
 }
 
-export function takeReading(state) {
-  state.scanPulse = 0.75;
-  state.lastReading = {
-    latitude: 50 + (0.5 - state.reticle.y) * 24,
-    recordedAt: state.elapsed,
-  };
-}

@@ -1,11 +1,11 @@
 import {
   activateSelectedDevice,
   adjustSelectedDevice,
+  measureElevationStep,
   moveReticle,
   placeReticle,
   selectNextDevice,
   selectSceneObject,
-  takeReading,
 } from "./state.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "./constants.js";
 import { SCENE_OBJECTS } from "./sceneObjects.js";
@@ -59,7 +59,7 @@ export function createInput(canvas, state, onPauseChange, deviceControls) {
     }
     if (event.code === "Space") {
       event.preventDefault();
-      if (!state.paused) takeReading(state);
+      if (!state.paused) measureElevationStep(state);
     } else if (event.key === "Escape") {
       state.paused = !state.paused;
       heldKeys.clear();

@@ -57,6 +57,19 @@
             <span class="alignment-values" id="inner-alignment-values"></span>
           </div>
         </section>
+        <section class="elevation-panel" id="elevation-panel" aria-label="Elevation measurement survey">
+          <div class="elevation-heading">
+            <span class="eyebrow">ELEVATION SURVEY</span>
+            <strong id="elevation-progress">0 / 4</strong>
+          </div>
+          <div class="elevation-current">
+            <span id="current-step-title">OUTER TRAVERSE</span>
+            <strong id="current-step-route">S-01 → S-03</strong>
+          </div>
+          <div class="elevation-track"><span id="elevation-progress-bar"></span></div>
+          <ol class="elevation-step-list" id="elevation-step-list"></ol>
+          <span class="measurement-feedback" id="measurement-feedback" aria-live="polite">ALIGNMENT REQUIRED TO MEASURE</span>
+        </section>
         <div class="alignment-banner" id="alignment-banner" role="status" aria-live="polite" hidden>
           <span class="alignment-banner-mark" aria-hidden="true"></span>
           <span id="alignment-banner-text"></span>
@@ -103,7 +116,7 @@
           <span class="control-item"><kbd>TAB</kbd><span>SELECT</span></span>
           <span class="control-item"><kbd>E</kbd><span>ACTIVATE</span></span>
           <span class="control-item"><kbd>[</kbd><kbd>]</kbd><span>ADJUST</span></span>
-          <span class="control-item"><kbd>SPACE</kbd><span>READ</span></span>
+          <span class="control-item"><kbd>SPACE</kbd><span>MEASURE</span></span>
           <span class="control-item"><kbd>ESC</kbd><span>PAUSE</span></span>
         </div>
         <div class="controlbar-right">
