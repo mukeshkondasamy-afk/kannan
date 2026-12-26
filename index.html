@@ -35,6 +35,10 @@
           <span>LOCAL TIME</span>
           <strong id="clock-readout">00:00</strong>
         </div>
+        <div class="solar-motion" aria-hidden="true">
+          <span class="solar-motion-mark"></span>
+          <span id="solar-motion">EASTWARD SOLAR PASS</span>
+        </div>
         <section class="alignment-panel" id="alignment-panel" aria-label="Vertical shaft alignment status">
           <div class="alignment-heading">
             <span class="eyebrow">REFERENCE LOCK</span>
@@ -92,6 +96,7 @@
               <span id="device-parameter"></span>
               <strong id="device-value"></strong>
             </div>
+            <span class="device-light-status is-sunlit" id="device-light-status" aria-live="polite">DIRECT SUN · ADJUSTMENT AVAILABLE</span>
             <span class="device-target" id="device-target"></span>
             <span class="device-range" id="device-range"></span>
             <div class="device-actions">

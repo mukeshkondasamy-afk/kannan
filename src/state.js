@@ -1,4 +1,5 @@
 import { ALIGNMENT_PAIRS, ELEVATION_STEPS, SCENE_OBJECTS } from "./sceneObjects.js";
+import { canAdjustInstrument } from "./lighting.js";
 
 const DEVICES = SCENE_OBJECTS.filter(({ device }) => device);
 
@@ -133,6 +134,10 @@ export function activateSelectedDevice(state) {
 export function adjustSelectedDevice(state, direction) {
   const object = getSelectedObject(state);
   if (!object?.device) return false;
+  if (!canAdjustInstrument(state, object.id)) {
+    showDeviceFeedback(state, object.id, "UMBRA · ADJUSTMENT LOCKED");
+    return false;
+  }
 
   const device = state.devices[object.id];
   const { min, max, step } = object.device;

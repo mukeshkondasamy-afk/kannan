@@ -146,6 +146,27 @@ button, a { color: inherit; }
 
 .scene-coordinate { top: 43px; right: 42px; display: grid; gap: 5px; text-align: right; color: #a3adba; }
 .scene-coordinate strong { color: #ecece7; font-size: 14px; font-weight: 400; }
+.solar-motion {
+  position: absolute;
+  z-index: 1;
+  top: 76px;
+  right: 42px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #b7ad94;
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: .1em;
+  pointer-events: none;
+}
+.solar-motion-mark {
+  width: 6px;
+  height: 6px;
+  border: 1px solid #d5bd85;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(213, 189, 133, .45);
+}
 .scene-status { right: 42px; bottom: 36px; color: #b6c8b7; font-size: 8px; }
 .crosshair-readout { bottom: 34px; left: 43px; display: grid; gap: 5px; color: #a3adba; }
 .crosshair-readout strong { color: #e1d7bc; font-size: 12px; font-weight: 400; }
@@ -180,6 +201,10 @@ button, a { color: inherit; }
 .device-setting { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .device-setting span { color: #aeb8bf; font-family: var(--mono); font-size: 8px; letter-spacing: .06em; }
 .device-setting strong { color: #f0dfb8; font-family: var(--mono); font-size: 15px; font-weight: 500; }
+.device-light-status { font-family: var(--mono) !important; font-size: 7px !important; }
+.device-light-status.is-sunlit { color: #e2cb91 !important; }
+.device-light-status.is-penumbra { color: #c6b07e !important; }
+.device-light-status.is-umbra { color: #d99773 !important; }
 .device-target { color: #92ae9d !important; }
 .device-range { color: #7f8a95 !important; font-size: 7px !important; }
 .device-actions { display: grid; grid-template-columns: 32px 1fr 32px; gap: 6px; }
@@ -417,6 +442,7 @@ kbd {
   .scene-heading { top: 27px; left: 21px; }
   .scene-heading h1 { font-size: clamp(27px, 8vw, 38px); }
   .scene-coordinate { top: 29px; right: 20px; font-size: 7px; }
+  .solar-motion { top: 60px; right: 20px; font-size: 6px; }
   .alignment-panel { top: 148px; right: 20px; width: min(270px, calc(100% - 40px)); padding: 10px 12px; }
   .elevation-panel { top: 265px; right: 20px; width: min(270px, calc(100% - 40px)); gap: 5px; padding: 8px 10px; }
   .elevation-current { padding: 4px 0 1px; }
@@ -434,6 +460,10 @@ kbd {
   .control-item > span { font-size: 7px; }
   .control-item kbd { min-width: 18px; height: 19px; padding: 0 3px; font-size: 7px; }
   .controlbar-right { display: none; }
+}
+
+@media (max-width: 960px) {
+  .solar-motion { display: none; }
 }
 
 @media (max-width: 430px) {

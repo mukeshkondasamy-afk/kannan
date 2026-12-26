@@ -1,5 +1,6 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "./constants.js";
 import { ALIGNMENT_PAIRS, SCENE_OBJECTS } from "./sceneObjects.js";
+import { drawSolarShadows, getInstrumentIllumination, getSolarShadow } from "./lighting.js";
 
 function roundedRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -25,7 +26,33 @@ function drawStars(context) {
   context.globalAlpha = 1;
 }
 
-function drawDome(context) {
+function drawSolarSource(context, state) {
+  const { progress } = getSolarShadow(state);
+  const x = 170 + progress * 1100;
+  const y = 394;
+  const corona = context.createRadialGradient(x, y, 4, x, y, 125);
+  corona.addColorStop(0, "rgba(235, 206, 151, .35)");
+  corona.addColorStop(0.28, "rgba(214, 185, 139, .14)");
+  corona.addColorStop(1, "rgba(195, 176, 147, 0)");
+  context.fillStyle = corona;
+  context.fillRect(x - 125, y - 125, 250, 250);
+
+  context.strokeStyle = "rgba(226, 200, 150, .35)";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.arc(x, y, 33, 0, Math.PI * 2);
+  context.stroke();
+  context.fillStyle = "rgba(226, 210, 178, .78)";
+  context.beginPath();
+  context.arc(x, y, 25, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#182331";
+  context.beginPath();
+  context.arc(x + 13, y - 4, 22, 0, Math.PI * 2);
+  context.fill();
+}
+
+function drawDome(context, state) {
   const sky = context.createLinearGradient(0, 0, 0, 600);
   sky.addColorStop(0, "#111a2b");
   sky.addColorStop(0.5, "#27364a");
@@ -41,6 +68,7 @@ function drawDome(context) {
   context.fillRect(150, 100, 1140, 460);
 
   drawStars(context);
+  drawSolarSource(context, state);
 
   context.save();
   context.beginPath();
@@ -148,41 +176,49 @@ function drawBackgroundStructures(context) {
   context.fillRect(0, 465, CANVAS_WIDTH, 125);
 }
 
-function drawShaftDial(context, x, y, value, reference, active) {
+function drawShaftDial(context, x, y, value, reference, active, illumination) {
   const angleFor = (degrees) => -Math.PI / 2 + (degrees / 12) * Math.PI * 0.35;
   const referenceAngle = angleFor(reference);
   const settingAngle = angleFor(value);
+  const inUmbra = illumination === "umbra";
+  const inPenumbra = illumination === "penumbra";
 
   context.fillStyle = "#0a1420";
   context.beginPath();
   context.arc(x, y, 13, 0, Math.PI * 2);
   context.fill();
-  context.strokeStyle = active ? "rgba(151, 210, 178, .78)" : "rgba(194, 179, 147, .65)";
+  context.strokeStyle = inUmbra
+    ? "rgba(133, 145, 153, .38)"
+    : active ? "rgba(151, 210, 178, .78)" : "rgba(194, 179, 147, .65)";
   context.lineWidth = 1.5;
   context.beginPath();
   context.arc(x, y, 13, 0, Math.PI * 2);
   context.stroke();
 
-  context.strokeStyle = "#e0bd79";
+  context.strokeStyle = inUmbra ? "rgba(191, 170, 127, .46)" : "#e0bd79";
   context.lineWidth = 2;
   context.beginPath();
   context.moveTo(x + Math.cos(referenceAngle) * 9, y + Math.sin(referenceAngle) * 9);
   context.lineTo(x + Math.cos(referenceAngle) * 12, y + Math.sin(referenceAngle) * 12);
   context.stroke();
 
-  context.strokeStyle = active ? "#a8d7ba" : "#e4d7ba";
+  context.strokeStyle = inUmbra
+    ? "rgba(177, 190, 195, .46)"
+    : active ? "#a8d7ba" : "#e4d7ba";
   context.lineWidth = 2;
   context.beginPath();
   context.moveTo(x, y);
   context.lineTo(x + Math.cos(settingAngle) * 9, y + Math.sin(settingAngle) * 9);
   context.stroke();
-  context.fillStyle = active ? "#a8d7ba" : "#e4d7ba";
+  context.fillStyle = inUmbra
+    ? "rgba(177, 190, 195, .46)"
+    : active ? "#a8d7ba" : "#e4d7ba";
   context.beginPath();
   context.arc(x, y, 2, 0, Math.PI * 2);
   context.fill();
 }
 
-function drawMeasurementBay(context, x, y, width, height, label, device, reference) {
+function drawMeasurementBay(context, x, y, width, height, label, device, reference, illumination) {
   context.save();
   const depth = width * 0.16;
   const progress = (device.value - device.min) / (device.max - device.min);
@@ -237,9 +273,13 @@ function drawMeasurementBay(context, x, y, width, height, label, device, referen
     context.stroke();
   }
 
-  context.shadowColor = device.active ? "rgba(151, 210, 178, .8)" : "rgba(241, 199, 121, .8)";
+  context.shadowColor = illumination === "umbra"
+    ? "rgba(130, 143, 152, .18)"
+    : device.active ? "rgba(151, 210, 178, .8)" : "rgba(241, 199, 121, .8)";
   context.shadowBlur = 12;
-  context.fillStyle = device.active ? "#a8d7ba" : "#e0bd79";
+  context.fillStyle = illumination === "umbra"
+    ? "rgba(152, 165, 171, .45)"
+    : device.active ? "#a8d7ba" : "#e0bd79";
   context.beginPath();
   context.arc(
     x + width * 0.57 + depth * 0.5,
@@ -250,7 +290,15 @@ function drawMeasurementBay(context, x, y, width, height, label, device, referen
   );
   context.fill();
   context.shadowBlur = 0;
-  drawShaftDial(context, x + width * 0.51 + depth * 0.5, y + 34, device.value, reference, device.active);
+  drawShaftDial(
+    context,
+    x + width * 0.51 + depth * 0.5,
+    y + 34,
+    device.value,
+    reference,
+    device.active,
+    illumination,
+  );
 
   const plateWidth = width + 15;
   context.fillStyle = "#111c27";
@@ -270,10 +318,22 @@ function drawMeasurementBay(context, x, y, width, height, label, device, referen
 function drawMeasurementBanks(context, state) {
   const outerReference = ALIGNMENT_PAIRS[0].reference;
   const innerReference = ALIGNMENT_PAIRS[1].reference;
-  drawMeasurementBay(context, 315, 405, 86, 204, "S-01", state.devices["shaft-01"], outerReference);
-  drawMeasurementBay(context, 437, 444, 68, 158, "S-02", state.devices["shaft-02"], innerReference);
-  drawMeasurementBay(context, 1039, 405, 86, 204, "S-03", state.devices["shaft-03"], outerReference);
-  drawMeasurementBay(context, 935, 444, 68, 158, "S-04", state.devices["shaft-04"], innerReference);
+  drawMeasurementBay(
+    context, 315, 405, 86, 204, "S-01", state.devices["shaft-01"], outerReference,
+    getInstrumentIllumination(state, "shaft-01"),
+  );
+  drawMeasurementBay(
+    context, 437, 444, 68, 158, "S-02", state.devices["shaft-02"], innerReference,
+    getInstrumentIllumination(state, "shaft-02"),
+  );
+  drawMeasurementBay(
+    context, 1039, 405, 86, 204, "S-03", state.devices["shaft-03"], outerReference,
+    getInstrumentIllumination(state, "shaft-03"),
+  );
+  drawMeasurementBay(
+    context, 935, 444, 68, 158, "S-04", state.devices["shaft-04"], innerReference,
+    getInstrumentIllumination(state, "shaft-04"),
+  );
 }
 
 function drawShaft(context, x, side) {
@@ -656,13 +716,14 @@ export function createRenderer(canvas) {
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.setTransform(scale, 0, 0, scale, offsetX, offsetY);
 
-    drawDome(context);
+    drawDome(context, state);
     drawBackgroundStructures(context);
     drawMeasurementBanks(context, state);
     drawWalkway(context, state);
     drawLiftPlatform(context, 478, 685, "LIFT A");
     drawLiftPlatform(context, 962, 685, "LIFT B");
     drawBalcony(context);
+    drawSolarShadows(context, state);
     drawObjectSelection(context, state);
     drawReticle(context, state);
 

@@ -19,6 +19,7 @@ const elements = {
   deviceAdjustDown: document.querySelector("#device-adjust-down"),
   deviceAdjustUp: document.querySelector("#device-adjust-up"),
   deviceFeedback: document.querySelector("#device-feedback"),
+  deviceLightStatus: document.querySelector("#device-light-status"),
   deviceTarget: document.querySelector("#device-target"),
   deviceRange: document.querySelector("#device-range"),
   alignmentPanel: document.querySelector("#alignment-panel"),
@@ -36,6 +37,7 @@ const elements = {
   elevationProgressBar: document.querySelector("#elevation-progress-bar"),
   elevationStepList: document.querySelector("#elevation-step-list"),
   measurementFeedback: document.querySelector("#measurement-feedback"),
+  solarMotion: document.querySelector("#solar-motion"),
 };
 
 if (Object.values(elements).some((element) => !element)) {

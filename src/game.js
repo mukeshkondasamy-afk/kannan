@@ -7,6 +7,7 @@ import {
   updateState,
 } from "./state.js";
 import { ALIGNMENT_PAIRS, ELEVATION_STEPS, SCENE_OBJECTS } from "./sceneObjects.js";
+import { canAdjustInstrument, getInstrumentIllumination, getSolarShadow } from "./lighting.js";
 
 function formatClock(seconds) {
   const totalSeconds = Math.floor(seconds);
@@ -135,11 +136,22 @@ export function createGame(elements) {
         : `REFERENCE ${formatDeviceValue(target, selectedObject)}`;
       elements.deviceRange.textContent =
         `LIMITS ${formatDeviceValue(selectedDevice.min, selectedObject)} TO ${formatDeviceValue(selectedDevice.max, selectedObject)}`;
+      const illumination = getInstrumentIllumination(state, selectedObject.id);
+      const lightStatus = illumination === "umbra"
+        ? "UMBRA · ADJUSTMENT LOCKED"
+        : illumination === "penumbra"
+          ? "PENUMBRA · ADJUSTMENT AVAILABLE"
+          : "DIRECT SUN · ADJUSTMENT AVAILABLE";
+      if (elements.deviceLightStatus.textContent !== lightStatus) {
+        elements.deviceLightStatus.textContent = lightStatus;
+      }
+      elements.deviceLightStatus.className = `device-light-status is-${illumination}`;
       elements.deviceActivate.textContent = selectedDevice.active ? "DEACTIVATE" : "ACTIVATE";
       elements.deviceActivate.setAttribute("aria-pressed", String(selectedDevice.active));
       elements.deviceActivate.disabled = state.paused;
-      elements.deviceAdjustDown.disabled = state.paused;
-      elements.deviceAdjustUp.disabled = state.paused;
+      const adjustmentLocked = state.paused || !canAdjustInstrument(state, selectedObject.id);
+      elements.deviceAdjustDown.disabled = adjustmentLocked;
+      elements.deviceAdjustUp.disabled = adjustmentLocked;
       const feedback = state.deviceFeedback?.objectId === selectedObject.id
         ? state.deviceFeedback.message
         : selectedDevice.active ? "DEVICE ACTIVE" : "STANDBY";
@@ -153,6 +165,7 @@ export function createGame(elements) {
     } else {
       elements.objectReadout.classList.remove("device-feedback-active");
     }
+    elements.solarMotion.textContent = `${getSolarShadow(state).direction} SOLAR PASS`;
     updateAlignmentRow(state, ALIGNMENT_PAIRS[0], {
       status: elements.outerAlignmentStatus,
       bar: elements.outerAlignmentBar,
