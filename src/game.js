@@ -50,7 +50,9 @@ function createElevationStepElements(list) {
     number.textContent = (index + 1).toString().padStart(2, "0");
     description.className = "step-description";
     title.textContent = step.title;
-    route.textContent = `S-${step.from.slice(-2)} ${from.name.replace("Measurement ", "")} → S-${step.to.slice(-2)} ${to.name.replace("Measurement ", "")}`;
+    route.textContent =
+      `S-${step.from.slice(-2)} ${from.type.replace(" ELEVATION WELL", "")} → ` +
+      `S-${step.to.slice(-2)} ${to.type.replace(" ELEVATION WELL", "")}`;
     result.className = "step-result";
 
     description.append(title, route);

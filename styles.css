@@ -418,7 +418,10 @@ kbd {
   .scene-heading h1 { font-size: clamp(27px, 8vw, 38px); }
   .scene-coordinate { top: 29px; right: 20px; font-size: 7px; }
   .alignment-panel { top: 148px; right: 20px; width: min(270px, calc(100% - 40px)); padding: 10px 12px; }
-  .elevation-panel { top: 275px; right: 20px; width: min(270px, calc(100% - 40px)); padding: 10px 12px; }
+  .elevation-panel { top: 265px; right: 20px; width: min(270px, calc(100% - 40px)); gap: 5px; padding: 8px 10px; }
+  .elevation-current { padding: 4px 0 1px; }
+  .elevation-step-list { gap: 3px; }
+  .elevation-step-list li { min-height: 18px; }
   .alignment-row-heading span, .alignment-row-heading strong, .alignment-values { font-size: 6px; }
   .alignment-heading > span:last-child { font-size: 6px; }
   .alignment-banner { max-width: calc(100% - 40px); font-size: 8px; white-space: nowrap; }

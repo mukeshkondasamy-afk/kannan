@@ -154,6 +154,7 @@ function showMeasurementFeedback(state, message, success) {
 
 export function measureElevationStep(state) {
   if (!state.alignmentComplete) {
+    state.scanPulse = 0;
     showMeasurementFeedback(state, "ALIGNMENT REQUIRED · MEASUREMENT BLOCKED", false);
     return false;
   }
