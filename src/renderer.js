@@ -87,6 +87,150 @@ function drawDome(context) {
   context.fillRect(0, 554, CANVAS_WIDTH, 70);
 }
 
+function drawBackgroundStructures(context) {
+  const building = (x, scale, mirrored) => {
+    context.save();
+    context.translate(x, 0);
+    context.scale(mirrored ? -scale : scale, scale);
+    context.fillStyle = "#101923";
+    context.fillRect(-75, 499, 150, 54);
+    context.fillStyle = "#202d39";
+    context.fillRect(-68, 505, 136, 43);
+    context.fillStyle = "#111a25";
+    context.beginPath();
+    context.ellipse(0, 505, 48, 28, 0, Math.PI, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "rgba(192, 204, 204, .24)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.ellipse(0, 505, 48, 28, 0, Math.PI, Math.PI * 2);
+    context.stroke();
+    context.fillStyle = "rgba(211, 183, 127, .8)";
+    for (const windowX of [-49, -19, 19, 49]) {
+      context.fillRect(windowX, 524, 8, 3);
+    }
+
+    context.strokeStyle = "#45515b";
+    context.lineWidth = 5;
+    context.beginPath();
+    context.moveTo(81, 546);
+    context.lineTo(99, 514);
+    context.lineTo(132, 498);
+    context.moveTo(99, 514);
+    context.lineTo(112, 548);
+    context.moveTo(88, 532);
+    context.lineTo(130, 501);
+    context.stroke();
+    context.strokeStyle = "rgba(220, 199, 157, .76)";
+    context.lineWidth = 9;
+    context.beginPath();
+    context.moveTo(110, 510);
+    context.lineTo(153, 480);
+    context.stroke();
+    context.strokeStyle = "#101923";
+    context.lineWidth = 4;
+    context.beginPath();
+    context.moveTo(108, 509);
+    context.lineTo(155, 476);
+    context.stroke();
+    context.restore();
+  };
+
+  building(210, 0.75, false);
+  building(1230, 0.75, true);
+
+  const haze = context.createLinearGradient(0, 475, 0, 590);
+  haze.addColorStop(0, "rgba(157, 170, 179, 0)");
+  haze.addColorStop(0.55, "rgba(157, 170, 179, .08)");
+  haze.addColorStop(1, "rgba(15, 23, 33, .3)");
+  context.fillStyle = haze;
+  context.fillRect(0, 465, CANVAS_WIDTH, 125);
+}
+
+function drawMeasurementBay(context, x, y, width, height, label) {
+  context.save();
+  const depth = width * 0.16;
+  const frame = context.createLinearGradient(x, y, x + width, y + height);
+  frame.addColorStop(0, "#35424c");
+  frame.addColorStop(0.5, "#69727a");
+  frame.addColorStop(1, "#222e38");
+
+  context.fillStyle = frame;
+  context.beginPath();
+  context.moveTo(x, y);
+  context.lineTo(x + width, y + 4);
+  context.lineTo(x + width + depth, y + height);
+  context.lineTo(x + depth, y + height);
+  context.closePath();
+  context.fill();
+
+  context.fillStyle = "#0c1520";
+  context.beginPath();
+  context.moveTo(x + 9, y + 13);
+  context.lineTo(x + width - 8, y + 15);
+  context.lineTo(x + width + depth - 13, y + height - 12);
+  context.lineTo(x + depth + 12, y + height - 12);
+  context.closePath();
+  context.fill();
+
+  const interior = context.createLinearGradient(x, y, x, y + height);
+  interior.addColorStop(0, "rgba(19, 34, 48, .8)");
+  interior.addColorStop(0.56, "rgba(91, 112, 123, .16)");
+  interior.addColorStop(1, "rgba(213, 176, 112, .42)");
+  context.fillStyle = interior;
+  context.fill();
+
+  context.strokeStyle = "rgba(215, 191, 145, .82)";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(x + 15, y + 17);
+  context.lineTo(x + 15 + depth, y + height - 20);
+  context.moveTo(x + width - 13, y + 18);
+  context.lineTo(x + width + depth - 17, y + height - 20);
+  context.stroke();
+
+  context.strokeStyle = "rgba(211, 219, 217, .68)";
+  context.lineWidth = 1.5;
+  for (let i = 0; i < 9; i += 1) {
+    const progress = (i + 1) / 10;
+    const tickY = y + 21 + progress * (height - 43);
+    const tickX = x + 24 + depth * progress;
+    context.beginPath();
+    context.moveTo(tickX, tickY);
+    context.lineTo(tickX + (i % 3 === 0 ? 20 : 10), tickY);
+    context.stroke();
+  }
+
+  context.shadowColor = "rgba(241, 199, 121, .8)";
+  context.shadowBlur = 12;
+  context.fillStyle = "#e0bd79";
+  context.beginPath();
+  context.arc(x + width * 0.57 + depth * 0.5, y + height * 0.72, 4, 0, Math.PI * 2);
+  context.fill();
+  context.shadowBlur = 0;
+
+  const plateWidth = width + 15;
+  context.fillStyle = "#111c27";
+  roundedRect(context, x - 5, y - 28, plateWidth, 24, 3);
+  context.fill();
+  context.strokeStyle = "rgba(204, 184, 145, .62)";
+  context.lineWidth = 1;
+  context.stroke();
+  context.fillStyle = "#e0d1ad";
+  context.font = "500 18px Consolas, monospace";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(label, x + plateWidth / 2 - 5, y - 16);
+  context.restore();
+}
+
+function drawMeasurementBanks(context) {
+  drawMeasurementBay(context, 315, 405, 86, 204, "S-01");
+  drawMeasurementBay(context, 437, 444, 68, 158, "S-02");
+  drawMeasurementBay(context, 1039, 405, 86, 204, "S-03");
+  drawMeasurementBay(context, 935, 444, 68, 158, "S-04");
+}
+
 function drawShaft(context, x, side) {
   context.save();
   context.translate(x, 0);
@@ -164,10 +308,10 @@ function drawWalkway(context) {
 
   context.fillStyle = "rgba(11, 17, 26, .55)";
   context.beginPath();
-  context.moveTo(679, 535);
-  context.lineTo(761, 535);
-  context.lineTo(924, 900);
-  context.lineTo(516, 900);
+  context.moveTo(702, 535);
+  context.lineTo(738, 535);
+  context.lineTo(770, 900);
+  context.lineTo(670, 900);
   context.closePath();
   context.fill();
 
@@ -178,6 +322,10 @@ function drawWalkway(context) {
   context.lineTo(165, 900);
   context.moveTo(860, 532);
   context.lineTo(1275, 900);
+  context.moveTo(695, 535);
+  context.lineTo(520, 900);
+  context.moveTo(745, 535);
+  context.lineTo(920, 900);
   context.stroke();
 
   context.strokeStyle = "rgba(200, 209, 211, .13)";
@@ -228,6 +376,73 @@ function drawWalkway(context) {
   context.beginPath();
   context.arc(720, 490, 3, 0, Math.PI * 2);
   context.fill();
+}
+
+function drawLiftPlatform(context, x, y, label) {
+  context.save();
+  context.translate(x, y);
+
+  context.fillStyle = "rgba(6, 12, 19, .58)";
+  context.beginPath();
+  context.ellipse(0, 9, 84, 27, 0, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#26333e";
+  context.beginPath();
+  context.moveTo(-61, -9);
+  context.lineTo(-45, -32);
+  context.lineTo(45, -32);
+  context.lineTo(61, -9);
+  context.lineTo(47, 13);
+  context.lineTo(-47, 13);
+  context.closePath();
+  context.fill();
+
+  context.strokeStyle = "rgba(193, 205, 206, .66)";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(-39, -18);
+  context.lineTo(-33, -49);
+  context.moveTo(39, -18);
+  context.lineTo(33, -49);
+  context.stroke();
+  context.fillStyle = "#46545d";
+  context.fillRect(-42, -50, 84, 7);
+  context.fillStyle = "#111a24";
+  context.fillRect(-34, -56, 68, 8);
+
+  context.fillStyle = "#59636a";
+  context.beginPath();
+  context.ellipse(0, -57, 55, 17, 0, 0, Math.PI * 2);
+  context.fill();
+  const platformTop = context.createLinearGradient(0, -72, 0, -43);
+  platformTop.addColorStop(0, "#84877e");
+  platformTop.addColorStop(1, "#38434b");
+  context.fillStyle = platformTop;
+  context.beginPath();
+  context.ellipse(0, -62, 49, 13, 0, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "rgba(224, 194, 139, .83)";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.ellipse(0, -62, 37, 8, 0, 0, Math.PI * 2);
+  context.stroke();
+
+  context.fillStyle = "#111a24";
+  roundedRect(context, -31, -15, 62, 20, 3);
+  context.fill();
+  context.fillStyle = "#ddbc7b";
+  context.font = "500 13px Consolas, monospace";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(label, 0, -5);
+  context.fillStyle = "#e5c27b";
+  context.shadowColor = "rgba(230, 190, 115, .8)";
+  context.shadowBlur = 11;
+  context.beginPath();
+  context.arc(0, -62, 3, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
 }
 
 function drawBalcony(context) {
@@ -356,7 +571,11 @@ export function createRenderer(canvas) {
     context.setTransform(scale, 0, 0, scale, offsetX, offsetY);
 
     drawDome(context);
+      drawBackgroundStructures(context);
+      drawMeasurementBanks(context);
     drawWalkway(context);
+      drawLiftPlatform(context, 478, 685, "LIFT A");
+      drawLiftPlatform(context, 962, 685, "LIFT B");
     drawBalcony(context);
     drawReticle(context, state);
 
