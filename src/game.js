@@ -1,6 +1,7 @@
 import { createInput } from "./input.js";
 import { createRenderer } from "./renderer.js";
 import { createInitialState, updateState } from "./state.js";
+import { SCENE_OBJECTS } from "./sceneObjects.js";
 
 function formatClock(seconds) {
   const totalSeconds = Math.floor(seconds);
@@ -20,6 +21,14 @@ export function createGame(elements) {
   const input = createInput(elements.canvas, state, (paused) => {
     elements.pauseCover.hidden = !paused;
     elements.observationState.textContent = paused ? "OBSERVATION PAUSED" : "OBSERVATION ACTIVE";
+  }, (objectId) => {
+    const object = objectId ? SCENE_OBJECTS.find(({ id }) => id === objectId) : null;
+    elements.objectReadout.hidden = !object;
+    if (object) {
+      elements.objectType.textContent = object.type;
+      elements.objectName.textContent = object.name;
+      elements.objectDetail.textContent = object.detail;
+    }
   });
 
   let previousTime = 0;

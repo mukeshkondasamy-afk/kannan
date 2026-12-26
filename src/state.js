@@ -5,6 +5,7 @@ export function createInitialState() {
     reticle: { x: 0.5, y: 0.58 },
     scanPulse: 0,
     lastReading: null,
+    selectedObject: null,
   };
 }
 

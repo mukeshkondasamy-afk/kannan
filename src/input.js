@@ -1,9 +1,10 @@
 import { moveReticle, placeReticle, takeReading } from "./state.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "./constants.js";
+import { SCENE_OBJECTS } from "./sceneObjects.js";
 
 const MOVEMENT_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "a", "s", "d"]);
 
-export function createInput(canvas, state, onPauseChange) {
+export function createInput(canvas, state, onPauseChange, onObjectSelect) {
   const heldKeys = new Set();
   const moveSpeed = 0.34;
 
@@ -33,20 +34,47 @@ export function createInput(canvas, state, onPauseChange) {
     heldKeys.clear();
   }
 
-  function onPointerDown(event) {
-    if (state.paused) return;
+  function getScenePoint(event) {
     const bounds = canvas.getBoundingClientRect();
     const scale = Math.min(bounds.width / CANVAS_WIDTH, bounds.height / CANVAS_HEIGHT);
     const contentWidth = CANVAS_WIDTH * scale;
     const contentHeight = CANVAS_HEIGHT * scale;
     const offsetX = (bounds.width - contentWidth) / 2;
     const offsetY = (bounds.height - contentHeight) / 2;
+    return {
+      x: (event.clientX - bounds.left - offsetX) / contentWidth * CANVAS_WIDTH,
+      y: (event.clientY - bounds.top - offsetY) / contentHeight * CANVAS_HEIGHT,
+    };
+  }
+
+  function getObjectAt(point) {
+    return SCENE_OBJECTS.find(({ bounds }) =>
+      point.x >= bounds.x &&
+      point.x <= bounds.x + bounds.width &&
+      point.y >= bounds.y &&
+      point.y <= bounds.y + bounds.height
+    ) ?? null;
+  }
+
+  function onPointerDown(event) {
+    if (state.paused) return;
+    const point = getScenePoint(event);
     placeReticle(
       state,
-      (event.clientX - bounds.left - offsetX) / contentWidth,
-      (event.clientY - bounds.top - offsetY) / contentHeight,
+      point.x / CANVAS_WIDTH,
+      point.y / CANVAS_HEIGHT,
     );
+    state.selectedObject = getObjectAt(point)?.id ?? null;
+    onObjectSelect(state.selectedObject);
     canvas.focus({ preventScroll: true });
+  }
+
+  function onPointerMove(event) {
+    canvas.style.cursor = getObjectAt(getScenePoint(event)) ? "pointer" : "crosshair";
+  }
+
+  function onPointerLeave() {
+    canvas.style.cursor = "crosshair";
   }
 
   function update(deltaSeconds) {
@@ -65,6 +93,8 @@ export function createInput(canvas, state, onPauseChange) {
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
   canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerleave", onPointerLeave);
 
   return {
     update,
@@ -73,6 +103,8 @@ export function createInput(canvas, state, onPauseChange) {
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
       canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerleave", onPointerLeave);
     },
   };
 }

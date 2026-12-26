@@ -1,4 +1,5 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "./constants.js";
+import { SCENE_OBJECTS } from "./sceneObjects.js";
 
 function roundedRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -545,6 +546,21 @@ function drawReticle(context, state) {
   context.restore();
 }
 
+function drawObjectSelection(context, state) {
+  const object = SCENE_OBJECTS.find(({ id }) => id === state.selectedObject);
+  if (!object) return;
+
+  const { x, y, width, height } = object.bounds;
+  context.save();
+  context.shadowColor = "rgba(228, 194, 127, .75)";
+  context.shadowBlur = 18;
+  context.strokeStyle = "rgba(238, 210, 156, .95)";
+  context.lineWidth = 3;
+  roundedRect(context, x, y, width, height, 7);
+  context.stroke();
+  context.restore();
+}
+
 export function createRenderer(canvas) {
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) throw new Error("Unable to initialize the 2D canvas renderer.");
@@ -574,9 +590,10 @@ export function createRenderer(canvas) {
       drawBackgroundStructures(context);
       drawMeasurementBanks(context);
     drawWalkway(context);
-      drawLiftPlatform(context, 478, 685, "LIFT A");
-      drawLiftPlatform(context, 962, 685, "LIFT B");
+    drawLiftPlatform(context, 478, 685, "LIFT A");
+    drawLiftPlatform(context, 962, 685, "LIFT B");
     drawBalcony(context);
+    drawObjectSelection(context, state);
     drawReticle(context, state);
 
     context.setTransform(1, 0, 0, 1, 0, 0);

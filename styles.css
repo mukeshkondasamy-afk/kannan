@@ -152,6 +152,30 @@ button, a { color: inherit; }
 .scene-caption { left: 50%; bottom: 35px; display: flex; align-items: center; gap: 10px; transform: translateX(-50%); color: #a4acb5; font-size: 8px; white-space: nowrap; }
 .caption-line { width: 34px; height: 1px; background: var(--accent); }
 
+.object-readout {
+  position: absolute;
+  z-index: 1;
+  right: 42px;
+  bottom: 62px;
+  width: min(230px, 42%);
+  display: grid;
+  gap: 5px;
+  padding: 11px 13px;
+  border-left: 2px solid var(--accent);
+  background: rgba(8, 14, 23, .86);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .24);
+  pointer-events: none;
+}
+.object-readout[hidden] { display: none; }
+.object-readout span {
+  color: #aeb8bf;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .08em;
+}
+.object-readout span:first-child { color: var(--accent); }
+.object-readout strong { color: #ecece7; font-size: 13px; font-weight: 500; }
+
 .scan-flash {
   position: absolute;
   z-index: 0;
@@ -210,6 +234,7 @@ kbd {
   .scene-status { right: 20px; bottom: 23px; font-size: 7px; }
   .crosshair-readout { left: 20px; bottom: 21px; }
   .scene-caption { bottom: 23px; font-size: 7px; }
+  .object-readout { right: 20px; bottom: 48px; width: min(190px, 48%); }
   .controls-hint { gap: 10px; }
   .control-item { gap: 2px; font-size: 0; }
   .control-item > span { font-size: 7px; }

@@ -8,6 +8,10 @@ const elements = {
   pauseCover: document.querySelector("#pause-cover"),
   scanFlash: document.querySelector("#scan-flash"),
   observationState: document.querySelector("#observation-state"),
+  objectReadout: document.querySelector("#object-readout"),
+  objectType: document.querySelector("#object-type"),
+  objectName: document.querySelector("#object-name"),
+  objectDetail: document.querySelector("#object-detail"),
 };
 
 if (Object.values(elements).some((element) => !element)) {
