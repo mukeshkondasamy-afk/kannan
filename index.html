@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080d18">
+    <meta name="description" content="Eclipse Hypsometer — an observatory balcony strategy game prototype.">
+    <title>Eclipse Hypsometer</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="wordmark" href="./" aria-label="Eclipse Hypsometer home">
+          <span class="wordmark-mark" aria-hidden="true">E</span>
+          <span>ECLIPSE <span class="wordmark-light">HYPSOMETER</span></span>
+        </a>
+        <div class="topbar-meta">
+          <span class="live-indicator"><span></span><span id="observation-state">OBSERVATION ACTIVE</span></span>
+          <span class="build-label">FIELD STUDY 01</span>
+        </div>
+      </header>
+
+      <section class="game-frame" aria-label="Game scene">
+        <canvas id="game-canvas" tabindex="0" aria-label="Observatory dome balcony. Use arrow keys or WASD to move the reticle, click to mark a position, and press Space to scan.">
+          Your browser does not support HTML Canvas.
+        </canvas>
+        <div class="scene-vignette" aria-hidden="true"></div>
+        <div class="scene-heading">
+          <span class="eyebrow">THE UMBRAL OBSERVATORY</span>
+          <h1>Night side <em>of the dome</em></h1>
+          <p>Elevation chamber · Sector 03</p>
+        </div>
+        <div class="scene-coordinate" aria-hidden="true">
+          <span>LOCAL TIME</span>
+          <strong id="clock-readout">00:00</strong>
+        </div>
+        <div class="scene-status" id="game-status" aria-live="polite">SYSTEMS NOMINAL</div>
+        <div class="crosshair-readout" aria-hidden="true">
+          <span>RETICLE</span>
+          <strong id="reticle-readout">50.0° N</strong>
+        </div>
+        <div class="scene-caption" aria-hidden="true">
+          <span class="caption-line"></span>
+          <span>AZIMUTHAL WALKWAY</span>
+        </div>
+        <div class="scan-flash" id="scan-flash" aria-hidden="true"></div>
+        <div class="pause-cover" id="pause-cover" hidden>
+          <span class="eyebrow">OBSERVATION SUSPENDED</span>
+          <strong>Paused</strong>
+          <span>Press Escape to resume</span>
+        </div>
+      </section>
+
+      <footer class="controlbar">
+        <div class="controls-hint">
+          <span class="control-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>MOVE RETICLE</span></span>
+          <span class="control-item"><kbd>SPACE</kbd><span>TAKE READING</span></span>
+          <span class="control-item"><kbd>ESC</kbd><span>PAUSE</span></span>
+        </div>
+        <div class="controlbar-right">
+          <span class="status-pip"></span>
+          <span>DECK 01 <i>/</i> DOME BALCONY</span>
+        </div>
+      </footer>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
