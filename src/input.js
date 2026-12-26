@@ -1,14 +1,44 @@
-import { moveReticle, placeReticle, takeReading } from "./state.js";
+import {
+  activateSelectedDevice,
+  adjustSelectedDevice,
+  moveReticle,
+  placeReticle,
+  selectNextDevice,
+  selectSceneObject,
+  takeReading,
+} from "./state.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "./constants.js";
 import { SCENE_OBJECTS } from "./sceneObjects.js";
 
 const MOVEMENT_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "a", "s", "d"]);
 
-export function createInput(canvas, state, onPauseChange, onObjectSelect) {
+export function createInput(canvas, state, onPauseChange, deviceControls) {
   const heldKeys = new Set();
   const moveSpeed = 0.34;
+  const wheelTarget = canvas.parentElement ?? canvas;
 
   function onKeyDown(event) {
+    if (state.paused && event.key !== "Escape") return;
+    if (event.target instanceof HTMLButtonElement &&
+        (event.code === "Space" || event.key === "Enter")) return;
+
+    if (event.key === "Tab" && (event.target === canvas || event.target === document.body)) {
+      event.preventDefault();
+      selectNextDevice(state, event.shiftKey ? -1 : 1);
+      return;
+    }
+
+    if (event.shiftKey && event.key === "ArrowLeft") {
+      event.preventDefault();
+      adjustSelectedDevice(state, -1);
+      return;
+    }
+    if (event.shiftKey && event.key === "ArrowRight") {
+      event.preventDefault();
+      adjustSelectedDevice(state, 1);
+      return;
+    }
+
     if (MOVEMENT_KEYS.has(event.key)) {
       event.preventDefault();
       heldKeys.add(event.key.toLowerCase());
@@ -16,6 +46,17 @@ export function createInput(canvas, state, onPauseChange, onObjectSelect) {
     }
 
     if (event.repeat) return;
+    if ((event.key.toLowerCase() === "e" || event.key === "Enter") &&
+        !(event.target instanceof HTMLButtonElement)) {
+      event.preventDefault();
+      activateSelectedDevice(state);
+      return;
+    }
+    if (event.key === "[" || event.key === "]") {
+      event.preventDefault();
+      adjustSelectedDevice(state, event.key === "]" ? 1 : -1);
+      return;
+    }
     if (event.code === "Space") {
       event.preventDefault();
       if (!state.paused) takeReading(state);
@@ -64,8 +105,7 @@ export function createInput(canvas, state, onPauseChange, onObjectSelect) {
       point.x / CANVAS_WIDTH,
       point.y / CANVAS_HEIGHT,
     );
-    state.selectedObject = getObjectAt(point)?.id ?? null;
-    onObjectSelect(state.selectedObject);
+    selectSceneObject(state, getObjectAt(point));
     canvas.focus({ preventScroll: true });
   }
 
@@ -75,6 +115,24 @@ export function createInput(canvas, state, onPauseChange, onObjectSelect) {
 
   function onPointerLeave() {
     canvas.style.cursor = "crosshair";
+  }
+
+  function onWheel(event) {
+    if (state.paused || !state.devices[state.selectedObject] || event.deltaY === 0) return;
+    event.preventDefault();
+    adjustSelectedDevice(state, event.deltaY < 0 ? 1 : -1);
+  }
+
+  function onActivateButton() {
+    if (!state.paused) activateSelectedDevice(state);
+  }
+
+  function onAdjustDownButton() {
+    if (!state.paused) adjustSelectedDevice(state, -1);
+  }
+
+  function onAdjustUpButton() {
+    if (!state.paused) adjustSelectedDevice(state, 1);
   }
 
   function update(deltaSeconds) {
@@ -95,6 +153,10 @@ export function createInput(canvas, state, onPauseChange, onObjectSelect) {
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerleave", onPointerLeave);
+  wheelTarget.addEventListener("wheel", onWheel, { passive: false });
+  deviceControls.activate.addEventListener("click", onActivateButton);
+  deviceControls.adjustDown.addEventListener("click", onAdjustDownButton);
+  deviceControls.adjustUp.addEventListener("click", onAdjustUpButton);
 
   return {
     update,
@@ -105,6 +167,10 @@ export function createInput(canvas, state, onPauseChange, onObjectSelect) {
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
+      wheelTarget.removeEventListener("wheel", onWheel);
+      deviceControls.activate.removeEventListener("click", onActivateButton);
+      deviceControls.adjustDown.removeEventListener("click", onAdjustDownButton);
+      deviceControls.adjustUp.removeEventListener("click", onAdjustUpButton);
     },
   };
 }

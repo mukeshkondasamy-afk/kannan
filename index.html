@@ -22,7 +22,7 @@
       </header>
 
       <section class="game-frame" aria-label="Game scene">
-        <canvas id="game-canvas" tabindex="0" aria-label="Observatory dome balcony. Use arrow keys or WASD to move the reticle, click to mark a position, and press Space to scan.">
+        <canvas id="game-canvas" tabindex="0" aria-label="Observatory dome balcony. Use WASD to move the reticle, click a device to select it, press E to activate, and use brackets or the mouse wheel to adjust it.">
           Your browser does not support HTML Canvas.
         </canvas>
         <div class="scene-vignette" aria-hidden="true"></div>
@@ -44,10 +44,22 @@
           <span class="caption-line"></span>
           <span>AZIMUTHAL WALKWAY</span>
         </div>
-        <aside class="object-readout" id="object-readout" aria-live="polite" hidden>
+        <aside class="object-readout" id="object-readout" hidden>
           <span id="object-type"></span>
           <strong id="object-name"></strong>
           <span id="object-detail"></span>
+          <div class="device-controls" id="device-controls" hidden>
+            <div class="device-setting">
+              <span id="device-parameter"></span>
+              <strong id="device-value"></strong>
+            </div>
+            <div class="device-actions">
+              <button id="device-adjust-down" type="button" aria-label="Decrease instrument setting">−</button>
+              <button id="device-activate" type="button" aria-pressed="false">ACTIVATE</button>
+              <button id="device-adjust-up" type="button" aria-label="Increase instrument setting">+</button>
+            </div>
+            <span class="device-feedback" id="device-feedback" aria-live="polite">STANDBY</span>
+          </div>
         </aside>
         <div class="scan-flash" id="scan-flash" aria-hidden="true"></div>
         <div class="pause-cover" id="pause-cover" hidden>
@@ -59,8 +71,11 @@
 
       <footer class="controlbar">
         <div class="controls-hint">
-          <span class="control-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>MOVE RETICLE</span></span>
-          <span class="control-item"><kbd>SPACE</kbd><span>TAKE READING</span></span>
+          <span class="control-item"><kbd>WASD</kbd><span>MOVE</span></span>
+          <span class="control-item"><kbd>TAB</kbd><span>SELECT</span></span>
+          <span class="control-item"><kbd>E</kbd><span>ACTIVATE</span></span>
+          <span class="control-item"><kbd>[</kbd><kbd>]</kbd><span>ADJUST</span></span>
+          <span class="control-item"><kbd>SPACE</kbd><span>READ</span></span>
           <span class="control-item"><kbd>ESC</kbd><span>PAUSE</span></span>
         </div>
         <div class="controlbar-right">

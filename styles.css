@@ -157,14 +157,14 @@ button, a { color: inherit; }
   z-index: 1;
   right: 42px;
   bottom: 62px;
-  width: min(230px, 42%);
+  width: min(270px, 44%);
   display: grid;
   gap: 5px;
   padding: 11px 13px;
   border-left: 2px solid var(--accent);
   background: rgba(8, 14, 23, .86);
   box-shadow: 0 8px 26px rgba(0, 0, 0, .24);
-  pointer-events: none;
+  pointer-events: auto;
 }
 .object-readout[hidden] { display: none; }
 .object-readout span {
@@ -175,6 +175,35 @@ button, a { color: inherit; }
 }
 .object-readout span:first-child { color: var(--accent); }
 .object-readout strong { color: #ecece7; font-size: 13px; font-weight: 500; }
+.device-controls { display: grid; gap: 8px; margin-top: 5px; }
+.device-controls[hidden] { display: none; }
+.device-setting { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.device-setting span { color: #aeb8bf; font-family: var(--mono); font-size: 8px; letter-spacing: .06em; }
+.device-setting strong { color: #f0dfb8; font-family: var(--mono); font-size: 15px; font-weight: 500; }
+.device-actions { display: grid; grid-template-columns: 32px 1fr 32px; gap: 6px; }
+.device-actions button {
+  min-width: 0;
+  min-height: 30px;
+  border: 1px solid rgba(202, 213, 218, .24);
+  border-radius: 3px;
+  background: rgba(215, 224, 225, .06);
+  color: #e6e8e4;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .05em;
+}
+.device-actions button:hover:not(:disabled),
+.device-actions button:focus-visible {
+  border-color: var(--accent);
+  background: rgba(211, 183, 127, .14);
+  outline: none;
+}
+.device-actions button:disabled { cursor: default; opacity: .48; }
+.device-actions button[aria-pressed="true"] { border-color: rgba(151, 210, 178, .72); color: #b6dfc5; }
+.device-feedback { min-height: 10px; color: #c6b27f !important; }
+.device-feedback-active { border-left-color: #e6c27f; }
+.device-feedback-active .device-feedback { color: #f0d7a1 !important; }
 
 .scan-flash {
   position: absolute;
@@ -223,7 +252,7 @@ kbd {
 
 @media (max-width: 720px) {
   body { display: block; }
-  .game-shell { width: 100%; height: 100dvh; min-height: 480px; border: 0; grid-template-rows: 55px minmax(0, 1fr) 54px; }
+  .game-shell { width: 100%; height: 100dvh; min-height: 480px; border: 0; grid-template-rows: 55px minmax(0, 1fr) 68px; }
   .topbar, .controlbar { padding: 0 16px; }
   .topbar-meta { gap: 0; }
   .build-label { display: none; }
@@ -235,7 +264,7 @@ kbd {
   .crosshair-readout { left: 20px; bottom: 21px; }
   .scene-caption { bottom: 23px; font-size: 7px; }
   .object-readout { right: 20px; bottom: 48px; width: min(190px, 48%); }
-  .controls-hint { gap: 10px; }
+  .controls-hint { max-width: 100%; gap: 4px 11px; flex-wrap: wrap; }
   .control-item { gap: 2px; font-size: 0; }
   .control-item > span { font-size: 7px; }
   .control-item kbd { min-width: 18px; height: 19px; padding: 0 3px; font-size: 7px; }
@@ -247,6 +276,7 @@ kbd {
   .wordmark-mark { width: 24px; height: 24px; }
   .controls-hint { gap: 7px; }
   .control-item > span { margin-left: 3px; font-size: 6px; }
+  .control-item kbd { min-width: 16px; height: 18px; font-size: 6px; }
   .scene-caption { display: none; }
 }
 

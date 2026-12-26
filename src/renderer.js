@@ -551,13 +551,37 @@ function drawObjectSelection(context, state) {
   if (!object) return;
 
   const { x, y, width, height } = object.bounds;
+  const device = state.devices[object.id];
+  const feedback = state.deviceFeedback?.objectId === object.id
+    ? state.deviceFeedback.remaining / 1.1
+    : 0;
+  const color = device?.active ? "rgba(151, 210, 178, .95)" : "rgba(238, 210, 156, .95)";
   context.save();
-  context.shadowColor = "rgba(228, 194, 127, .75)";
-  context.shadowBlur = 18;
-  context.strokeStyle = "rgba(238, 210, 156, .95)";
-  context.lineWidth = 3;
+  context.fillStyle = device?.active ? "rgba(125, 196, 158, .07)" : "rgba(228, 194, 127, .08)";
+  roundedRect(context, x, y, width, height, 7);
+  context.fill();
+  context.shadowColor = device?.active ? "rgba(132, 210, 168, .85)" : "rgba(228, 194, 127, .8)";
+  context.shadowBlur = 12 + feedback * 18;
+  context.strokeStyle = color;
+  context.lineWidth = 2 + feedback * 2;
   roundedRect(context, x, y, width, height, 7);
   context.stroke();
+  if (device) {
+    context.shadowBlur = 10 + feedback * 12;
+    context.fillStyle = device.active ? "#9bd5b2" : "#e0bd79";
+    context.beginPath();
+    context.arc(x + width - 10, y + 10, 4 + feedback * 2, 0, Math.PI * 2);
+    context.fill();
+  }
+  if (feedback > 0) {
+    context.shadowBlur = 0;
+    context.globalAlpha = feedback;
+    context.strokeStyle = color;
+    context.lineWidth = 1;
+    context.setLineDash([5, 5]);
+    roundedRect(context, x - 7, y - 7, width + 14, height + 14, 10);
+    context.stroke();
+  }
   context.restore();
 }
 
@@ -587,8 +611,8 @@ export function createRenderer(canvas) {
     context.setTransform(scale, 0, 0, scale, offsetX, offsetY);
 
     drawDome(context);
-      drawBackgroundStructures(context);
-      drawMeasurementBanks(context);
+    drawBackgroundStructures(context);
+    drawMeasurementBanks(context);
     drawWalkway(context);
     drawLiftPlatform(context, 478, 685, "LIFT A");
     drawLiftPlatform(context, 962, 685, "LIFT B");

@@ -1,4 +1,13 @@
+import { SCENE_OBJECTS } from "./sceneObjects.js";
+
+const DEVICES = SCENE_OBJECTS.filter(({ device }) => device);
+
 export function createInitialState() {
+  const devices = {};
+  for (const { id, device } of DEVICES) {
+    devices[id] = { active: false, value: device.initial };
+  }
+
   return {
     elapsed: 0,
     paused: false,
@@ -6,6 +15,8 @@ export function createInitialState() {
     scanPulse: 0,
     lastReading: null,
     selectedObject: null,
+    devices,
+    deviceFeedback: null,
   };
 }
 
@@ -13,6 +24,62 @@ export function updateState(state, deltaSeconds) {
   if (state.paused) return;
   state.elapsed += deltaSeconds;
   state.scanPulse = Math.max(0, state.scanPulse - deltaSeconds);
+  if (state.deviceFeedback) {
+    state.deviceFeedback.remaining -= deltaSeconds;
+    if (state.deviceFeedback.remaining <= 0) state.deviceFeedback = null;
+  }
+}
+
+function showDeviceFeedback(state, objectId, message) {
+  state.deviceFeedback = { objectId, message, remaining: 1.1 };
+}
+
+export function selectSceneObject(state, object) {
+  state.selectedObject = object?.id ?? null;
+  state.deviceFeedback = object?.device
+    ? { objectId: object.id, message: "DEVICE SELECTED", remaining: 1.1 }
+    : null;
+}
+
+export function getSelectedObject(state) {
+  return SCENE_OBJECTS.find(({ id }) => id === state.selectedObject) ?? null;
+}
+
+export function selectNextDevice(state, direction = 1) {
+  const currentIndex = DEVICES.findIndex(({ id }) => id === state.selectedObject);
+  const nextIndex = currentIndex < 0
+    ? (direction < 0 ? DEVICES.length - 1 : 0)
+    : (currentIndex + direction + DEVICES.length) % DEVICES.length;
+  const object = DEVICES[nextIndex];
+  selectSceneObject(state, object);
+  return object;
+}
+
+export function activateSelectedDevice(state) {
+  const object = getSelectedObject(state);
+  if (!object?.device) return false;
+
+  const device = state.devices[object.id];
+  device.active = !device.active;
+  showDeviceFeedback(state, object.id, device.active ? "DEVICE ACTIVE" : "DEVICE STANDBY");
+  return true;
+}
+
+export function adjustSelectedDevice(state, direction) {
+  const object = getSelectedObject(state);
+  if (!object?.device) return false;
+
+  const device = state.devices[object.id];
+  const { min, max, step } = object.device;
+  const nextValue = Math.min(max, Math.max(min, device.value + direction * step));
+  if (nextValue === device.value) {
+    showDeviceFeedback(state, object.id, direction > 0 ? "UPPER LIMIT" : "LOWER LIMIT");
+    return false;
+  }
+
+  device.value = Number(nextValue.toFixed(2));
+  showDeviceFeedback(state, object.id, "SETTING ADJUSTED");
+  return true;
 }
 
 export function moveReticle(state, dx, dy) {

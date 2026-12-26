@@ -1,10 +1,19 @@
 export const SCENE_OBJECTS = [
   {
+    id: "hypsometer-core",
+    name: "Umbra-Penumbra Hypsometer",
+    type: "PRIMARY OPTICAL INSTRUMENT",
+    detail: "Dual-shadow comparator · Central mount",
+    bounds: { x: 650, y: 465, width: 140, height: 100 },
+    device: { parameter: "SHADOW BALANCE", initial: 50, min: 0, max: 100, step: 1, unit: "%" },
+  },
+  {
     id: "shaft-01",
     name: "Measurement Shaft 01",
     type: "NORTH ELEVATION WELL",
     detail: "Primary vertical reference · 32 m",
     bounds: { x: 305, y: 374, width: 130, height: 242 },
+    device: { parameter: "UMBRA OFFSET", initial: 0, min: -12, max: 12, step: 0.5, unit: "°" },
   },
   {
     id: "shaft-02",
@@ -12,6 +21,7 @@ export const SCENE_OBJECTS = [
     type: "INNER ELEVATION WELL",
     detail: "Secondary reference · 24 m",
     bounds: { x: 427, y: 413, width: 100, height: 196 },
+    device: { parameter: "PENUMBRA WIDTH", initial: 4, min: 0, max: 12, step: 0.5, unit: "°" },
   },
   {
     id: "shaft-03",
@@ -19,6 +29,7 @@ export const SCENE_OBJECTS = [
     type: "SOUTH ELEVATION WELL",
     detail: "Primary vertical reference · 32 m",
     bounds: { x: 1029, y: 374, width: 130, height: 242 },
+    device: { parameter: "UMBRA OFFSET", initial: 0, min: -12, max: 12, step: 0.5, unit: "°" },
   },
   {
     id: "shaft-04",
@@ -26,6 +37,7 @@ export const SCENE_OBJECTS = [
     type: "INNER ELEVATION WELL",
     detail: "Secondary reference · 24 m",
     bounds: { x: 925, y: 413, width: 100, height: 196 },
+    device: { parameter: "PENUMBRA WIDTH", initial: 4, min: 0, max: 12, step: 0.5, unit: "°" },
   },
   {
     id: "lift-a",

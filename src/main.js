@@ -12,6 +12,13 @@ const elements = {
   objectType: document.querySelector("#object-type"),
   objectName: document.querySelector("#object-name"),
   objectDetail: document.querySelector("#object-detail"),
+  deviceControls: document.querySelector("#device-controls"),
+  deviceParameter: document.querySelector("#device-parameter"),
+  deviceValue: document.querySelector("#device-value"),
+  deviceActivate: document.querySelector("#device-activate"),
+  deviceAdjustDown: document.querySelector("#device-adjust-down"),
+  deviceAdjustUp: document.querySelector("#device-adjust-up"),
+  deviceFeedback: document.querySelector("#device-feedback"),
 };
 
 if (Object.values(elements).some((element) => !element)) {
